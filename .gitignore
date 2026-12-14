@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Local configuration
+.env
+
+# Exercises
+scratch/
+
+# Generated data
+data/raw/
+data/processed/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
