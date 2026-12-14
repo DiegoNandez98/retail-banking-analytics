@@ -1,0 +1,104 @@
+{
+  "description": "Synthetic data for a fictional Swiss retail bank. Not real customer data.",
+  "random_seed": 42,
+  "reference_date": "2026-11-30",
+  "transaction_window": {
+    "start": "2024-12-01",
+    "end": "2026-11-30"
+  },
+  "reporting_currency": "CHF",
+  "clean_record_counts": {
+    "customers": 30000,
+    "accounts": 45800,
+    "cards": 34738,
+    "mortgages": 6031,
+    "investments": 8999,
+    "transactions": 1000000
+  },
+  "raw_record_counts": {
+    "customers.xlsx": 30600,
+    "access_accounts.csv": 45825,
+    "access_cards.csv": 34738,
+    "legacy_banking.duckdb/mortgages": 6031,
+    "legacy_banking.duckdb/investments": 8999,
+    "transactions.parquet": 1002500,
+    "customer_id_mapping.csv": 600
+  },
+  "data_quality_issues": {
+    "A_inconsistent_customer_identifiers": {
+      "customers.xlsx": {
+        "CUST-<id>": 30600
+      },
+      "access_accounts.csv": {
+        "000000 (6-digit zero-padded)": 45825
+      },
+      "access_cards.csv": {
+        "<id> (plain integer as text)": 34738
+      },
+      "legacy_banking.duckdb/mortgages": {
+        "<id> (plain)": 5911,
+        "RB-<legacy id>": 120
+      },
+      "legacy_banking.duckdb/investments": {
+        "<id> (plain)": 8821,
+        "RB-<legacy id>": 178
+      },
+      "customer_id_mapping.csv_rows": 600
+    },
+    "B_duplicate_records": {
+      "customers.xlsx_older_duplicates": 600,
+      "customers.xlsx_customers_affected": 600,
+      "customers.xlsx_duplicates_with_changed_canton": 45,
+      "transactions.parquet_exact_duplicates": 2500
+    },
+    "C_inconsistent_product_classifications": {
+      "access_accounts.csv/account_type": {
+        "total": 5499,
+        "by_raw_value": {
+          "3a": 149,
+          "CUR": 1305,
+          "Current Account": 1279,
+          "P3A": 171,
+          "SAV": 383,
+          "Savings Account": 403,
+          "current": 1259,
+          "pillar 3a": 179,
+          "savings": 371
+        }
+      },
+      "access_cards.csv/card_type": {
+        "total": 2779,
+        "by_raw_value": {
+          "CC-CLASSIC": 131,
+          "CC-GOLD": 108,
+          "CC-PLAT": 40,
+          "Classic": 157,
+          "DEB": 615,
+          "Debit Card": 640,
+          "Gold": 93,
+          "Platinum": 44,
+          "credit classic": 140,
+          "credit gold": 93,
+          "credit platinum": 38,
+          "debit": 680
+        }
+      }
+    },
+    "D_missing_values": {
+      "customers.xlsx/segment": 918
+    },
+    "E_referential_integrity": {
+      "access_accounts.csv_orphan_accounts": 25
+    },
+    "F_inconsistent_date_formats": {
+      "customers.xlsx/relationship_start_date": {
+        "YYYY-MM-DD": 22950,
+        "DD.MM.YYYY": 7650
+      },
+      "access_accounts.csv/opening_date": {
+        "DD.MM.YYYY": 27495,
+        "YYYY-MM-DD": 18330
+      }
+    }
+  }
+}
