@@ -1,5 +1,5 @@
 """
-Phase 3 - Synthetic retail banking data generation.
+Synthetic retail banking data generation.
 
 Builds the data of a fictional Swiss retail bank in two steps:
 

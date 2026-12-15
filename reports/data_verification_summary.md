@@ -1,6 +1,6 @@
-# Phase 3 — Verification Summary
+# Synthetic Data Generation — Verification Summary
 
-These are the measured results of the synthetic data generation phase. The generated datasets themselves are not committed: `data/raw/` is gitignored. The full report of the verified run is in [`phase3_generation_report.json`](phase3_generation_report.json).
+These are the measured results of the synthetic data generation. The generated datasets themselves are not committed: `data/raw/` is gitignored. The full report of the verified run is in [`data_generation_report.json`](data_generation_report.json).
 
 ## Run
 
@@ -38,7 +38,7 @@ These are the measured results of the synthetic data generation phase. The gener
 
 ## What was checked
 
-`scripts/verify_phase3.py` re-reads every output file independently of the generator:
+`scripts/verify_generated_data.py` re-reads every output file independently of the generator:
 
 1. **Files and formats**: all seven files exist. The DuckDB database contains exactly the `mortgages` and `investments` tables, and the Parquet file is readable with the expected types (DECIMAL amounts, DATE dates).
 2. **Counts**: the record counts in each file equal the report. Clean counts are within 5% of the targets.
@@ -59,4 +59,4 @@ The clean data was also validated inside the generator before any issues were in
 ## Changes after the verified run
 
 - The generator's `B_duplicates_with_changed_canton` counter now counts actual canton changes, instead of rows selected for reassignment, because a redrawn canton can equal the original. The generated data is unaffected. Both an independent recount of `customers.xlsx` and a rerun of the fixed injection logic give **45**, the same value as reported. The fixed code was also run in a separate Linux sandbox (numpy 2.5.3, pandas 3.0.5, with the DuckDB writers stubbed out). The report it produced had the same JSON content as the verified Windows report.
-- The verification script was moved from `scratch/` to `scripts/verify_phase3.py`. It gained one check (an independent recount of canton changes), an optional log path and a non-zero exit code on failure. The updated script was later run on Windows: **48/48 checks passed**, including the canton recount (45) and the rerun comparison against the previous run's fingerprint (log: `data/raw/phase3_verification.json`, not committed).
+- The verification script (`scripts/verify_generated_data.py`) gained one check (an independent recount of canton changes), an optional log path and a non-zero exit code on failure. It was then run again on Windows: **48/48 checks passed**, including the canton recount (45) and the rerun comparison against the previous run's fingerprint.

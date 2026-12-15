@@ -58,7 +58,7 @@ No Microsoft Access database or Access connector is involved: the "Access" sourc
 
 The data is a snapshot at **2026-11-30**, with 24 months of transactions (2024-12-01 to 2026-11-30). All amounts are in CHF, and rates are stored as decimal fractions (`0.0150` = 1.50%).
 
-The generator was built with Claude (Anthropic's AI assistant) to speed up the project; the prompt is in [prompts/01_generate_data.md](prompts/01_generate_data.md). Column definitions, units and generation assumptions are in [data_sources.md](data_sources.md). The measured generation results are in [phase3_verification_summary.md](../reports/phase3_verification_summary.md).
+Claude Code was used to assist with synthetic data generation. Column definitions, units and generation assumptions are in [data_sources.md](data_sources.md). The measured generation results are in [data_verification_summary.md](../reports/data_verification_summary.md).
 
 ## 3. Data model
 
@@ -172,7 +172,7 @@ An independent benchmark run in the clean-environment test (section 7) confirmed
 | Mart reconciliation | `src/build_marts.py` | Exact equality between staging and Customer 360 for customer count, balances, mortgage exposure, AUM, transaction count, volume and net flow; raw accounts = staging + quarantine; one profitability row per customer |
 | Portfolio reconciliation | `src/portfolio_analysis.py` | Mortgage count and principal match staging; the 0 bp FTP scenario equals the baseline contribution |
 | Benchmark equality | `src/benchmark.py` | DuckDB and pandas results identical before timing |
-| Generated data | `scripts/verify_phase3.py` | 48 checks on the generated files: counts, every injected issue, constraints and rerun reproducibility |
+| Generated data | `scripts/verify_generated_data.py` | 48 checks on the generated files: counts, every injected issue, constraints and rerun reproducibility |
 
 The tests are plain Python scripts that raise an error on failure; there is no test framework or CI. `src/test_ingestion.py` passed during the final audit.
 
@@ -183,7 +183,7 @@ The source files were copied to a temporary folder without the virtual environme
 | Step | Result |
 |---|---|
 | `src/generate_data.py` | passed |
-| `scripts/verify_phase3.py` | 47/47 checks passed (the rerun comparison applies only to repeated runs) |
+| `scripts/verify_generated_data.py` | 47/47 checks passed (the rerun comparison applies only to repeated runs) |
 | `src/pipeline.py`, first run | all 6 sources ingested; all 12 reconciliation checks passed; 6.65 s |
 | `src/test_ingestion.py` | 4/4 scenarios passed |
 | `src/benchmark.py` | identical DuckDB and pandas results for all 3 queries |
@@ -207,12 +207,11 @@ retail-banking-analytics/
 │   ├── benchmark.py            # DuckDB vs pandas benchmark
 │   └── generate_figures.py     # figures from the database and benchmark report
 ├── sql/                        # staging.sql, customer_360.sql, customer_profitability.sql, portfolio_analysis.sql
-├── scripts/verify_phase3.py    # verification of the generated data
+├── scripts/verify_generated_data.py  # verification of the generated data
 ├── docs/
 │   ├── technical_documentation.md
 │   ├── data_sources.md         # sources, units, generation assumptions, injected issues
-│   ├── figures/                # PNG figures
-│   └── prompts/                # development prompts used with Claude
+│   └── figures/                # PNG figures
 ├── reports/                    # benchmark and data generation results
 ├── data/                       # generated, not committed (raw/, processed/)
 └── requirements.txt

@@ -1,4 +1,4 @@
-"""Independent verification of the Phase 3 synthetic data outputs.
+"""Independent verification of the synthetic data generator outputs.
 
 Re-reads every generated file in data/raw/, recomputes the injected issue counts
 from the raw data, compares them with generation_report.json, checks relational
@@ -7,16 +7,16 @@ generator run can be compared with the previous one.
 
 Usage (repository root, after python src/generate_data.py):
 
-    python scripts/verify_phase3.py [log_path]
+    python scripts/verify_generated_data.py [log_path]
 
-log_path defaults to data/raw/phase3_verification.json (not committed). The
-fingerprint of the run is stored next to it as phase3_fingerprint.json. Run the
-generator and this script twice to check that a rerun reproduces the same data.
+log_path defaults to data/raw/generated_data_verification.json (not committed).
+The fingerprint of the run is stored next to it as generated_data_fingerprint.json.
+Run the generator and this script twice to check that a rerun reproduces the
+same data.
 Exit code 1 if any check fails.
 """
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -26,8 +26,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
-LOG = Path(sys.argv[1]) if len(sys.argv) > 1 else RAW / "phase3_verification.json"
-FINGERPRINT_FILE = LOG.parent / "phase3_fingerprint.json"
+LOG = Path(sys.argv[1]) if len(sys.argv) > 1 else RAW / "generated_data_verification.json"
+FINGERPRINT_FILE = LOG.parent / "generated_data_fingerprint.json"
 REFERENCE = pd.Timestamp("2026-11-30")
 results = []
 
@@ -149,8 +149,8 @@ record("E no other RI issues (cards, mortgages, investments, transactions)",
        and transactions.account_id.isin(accounts.account_id).all())
 
 F = issues["F_inconsistent_date_formats"]
-for name, s, fmts in [("customers.xlsx/relationship_start_date", customers.relationship_start_date, None),
-                      ("access_accounts.csv/opening_date", accounts.opening_date, None)]:
+for name, s in [("customers.xlsx/relationship_start_date", customers.relationship_start_date),
+                ("access_accounts.csv/opening_date", accounts.opening_date)]:
     got = {"YYYY-MM-DD": int(s.str.fullmatch(r"\d{4}-\d{2}-\d{2}").sum()), "DD.MM.YYYY": int(s.str.fullmatch(r"\d{2}\.\d{2}\.\d{4}").sum())}
     record(f"F {name} = report", got == {k: F[name][k] for k in got} and sum(got.values()) == len(s), got)
 

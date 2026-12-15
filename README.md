@@ -88,10 +88,10 @@ python src/benchmark.py          # overwrites reports/benchmark.json
 python src/generate_figures.py   # docs/figures/*.png
 ```
 
-The complete sequence above, plus `scripts/verify_phase3.py` and a second pipeline run, was executed successfully in a fresh Python 3.13 virtual environment on Windows 11, with dependencies installed only from `requirements.txt`. All verification, reconciliation and ingestion tests passed, and all five figures were regenerated. All analytical results matched the reference values; the only three audit discrepancies concerned benchmark execution times, which vary between runs.
+The complete sequence above, plus `scripts/verify_generated_data.py` and a second pipeline run, was executed successfully in a fresh Python 3.13 virtual environment on Windows 11, with dependencies installed only from `requirements.txt`. All verification, reconciliation and ingestion tests passed, and all five figures were regenerated. All analytical results matched the reference values; the only three audit discrepancies concerned benchmark execution times, which vary between runs.
 
 **More detail:** [docs/technical_documentation.md](docs/technical_documentation.md) covers the data model, data quality methodology, formulas, testing, all figures and limitations. Source definitions are in [docs/data_sources.md](docs/data_sources.md).
 
 ## Development Notes
 
-To speed up development, the synthetic data generator, figures and documentation were built with Claude (Anthropic's AI assistant). The prompts are in [docs/prompts/](docs/prompts/).
+Claude Code was used to assist with synthetic data generation.
