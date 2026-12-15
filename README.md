@@ -10,7 +10,7 @@ A simulated Swiss universal bank keeps its retail data in four legacy formats: a
 
 - **Scale:** 30,000 customers and 1,000,000 transactions consolidated from four data formats (Excel, CSV, DuckDB, Parquet).
 - **Data quality:** 600 duplicate customer records and 2,500 duplicate transactions removed, legacy customer IDs reconciled through a mapping table, and 25 orphan accounts quarantined.
-- **Pipeline:** 3.02-second rerun with unchanged sources (unchanged files skipped, analytical tables rebuilt).
+- **Pipeline:** reruns with unchanged sources took 3.02 and 4.64 seconds in two separate runs (unchanged files skipped, analytical tables rebuilt).
 - **Performance:** 7.35x speedup with DuckDB over pandas on the most complex benchmark query. pandas was faster on the simple aggregation.
 - **Analytics:** CHF 51.81m estimated annual contribution margin, which falls by CHF 21.9m for a +100 bp FTP shift (illustrative assumptions).
 
@@ -68,6 +68,8 @@ flowchart LR
 
 **Method:** both engines read the same Parquet files (I/O included), and their results were verified identical before timing. Each figure is the median of 10 alternating runs after a warm-up, on Windows 11 with 8 CPUs (DuckDB 2.0.1, pandas 3.1.2). Execution time only; one machine.
 
+An independent benchmark run in a clean environment confirmed the same ranking, with a 7.79x DuckDB speedup on the most complex query. The table and figure show the original measurements.
+
 ![DuckDB vs pandas benchmark](docs/figures/benchmark_duckdb_vs_pandas.png)
 
 ## 7. Quick Start
@@ -86,7 +88,7 @@ python src/benchmark.py          # overwrites reports/benchmark.json
 python src/generate_figures.py   # docs/figures/*.png
 ```
 
-Each step has been run individually; the complete sequence has not yet been tested in a fresh virtual environment.
+The complete sequence above, plus `scripts/verify_phase3.py` and a second pipeline run, was executed successfully in a fresh Python 3.13 virtual environment on Windows 11, with dependencies installed only from `requirements.txt`. All verification, reconciliation and ingestion tests passed, and all five figures were regenerated. All analytical results matched the reference values; the only three audit discrepancies concerned benchmark execution times, which vary between runs.
 
 **More detail:** [docs/technical_documentation.md](docs/technical_documentation.md) covers the data model, data quality methodology, formulas, testing, all figures and limitations. Source definitions are in [docs/data_sources.md](docs/data_sources.md).
 

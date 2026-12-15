@@ -158,7 +158,9 @@ This analysis shows how sensitive the profitability model is to the FTP assumpti
 
 Environment: Windows 11, 8 logical CPUs, Python 3.13.12, DuckDB 2.0.1 (8 threads), pandas 3.1.2. The raw timings are in [benchmark.json](../reports/benchmark.json).
 
-**Pipeline runtime:** 3.02 seconds was observed for `src/pipeline.py` with unchanged source files. In that run, ingestion skipped every file after its hash check, and staging, marts and portfolio analysis were fully rebuilt. This is not the runtime of an initial full ingestion, which was not measured.
+An independent benchmark run in the clean-environment test (section 7) confirmed the same ranking: pandas 1.10x faster on the simple aggregation, DuckDB 1.65x faster on the join and 7.79x faster on the complex monthly analytics, with identical results. The table and figure above show the original measurements.
+
+**Pipeline runtime:** two reruns of `src/pipeline.py` with unchanged source files took 3.02 seconds (development environment) and 4.64 seconds (clean-environment test). In both, ingestion skipped every file after its hash check, and staging, marts and portfolio analysis were fully rebuilt. In the clean-environment test, the first run, including the full ingestion of all six sources, took 6.65 seconds.
 
 ## 7. Testing methodology
 
@@ -173,6 +175,22 @@ Environment: Windows 11, 8 logical CPUs, Python 3.13.12, DuckDB 2.0.1 (8 threads
 | Generated data | `scripts/verify_phase3.py` | 48 checks on the generated files: counts, every injected issue, constraints and rerun reproducibility |
 
 The tests are plain Python scripts that raise an error on failure; there is no test framework or CI. `src/test_ingestion.py` passed during the final audit.
+
+### Clean-environment reproducibility test
+
+The source files were copied to a temporary folder without the virtual environment, generated data, databases, figures or benchmark report. A fresh Python 3.13.12 virtual environment was then created on Windows 11, and dependencies were installed only from `requirements.txt`. The following steps were run in sequence, and all passed:
+
+| Step | Result |
+|---|---|
+| `src/generate_data.py` | passed |
+| `scripts/verify_phase3.py` | 47/47 checks passed (the rerun comparison applies only to repeated runs) |
+| `src/pipeline.py`, first run | all 6 sources ingested; all 12 reconciliation checks passed; 6.65 s |
+| `src/test_ingestion.py` | 4/4 scenarios passed |
+| `src/benchmark.py` | identical DuckDB and pandas results for all 3 queries |
+| `src/generate_figures.py` | all 5 figures generated |
+| `src/pipeline.py`, second run | all 6 sources skipped as unchanged; all 12 reconciliation checks passed; 4.64 s |
+
+An audit of the resulting database matched all analytical reference values: record counts, removed duplicates, quarantined accounts, unknown segments, deposits, mortgage exposure, AUM and contribution margin. Three of the 26 audit checks did not match. They compare benchmark execution times with the original run, so they reflect normal timing variation between runs, not analytical correctness.
 
 ## 8. Repository structure
 
@@ -211,7 +229,7 @@ retail-banking-analytics/
 - **FTP sensitivity:** a parallel shift with constant customer rates and balances. It is not a comprehensive interest rate risk or stress test.
 - **Snapshot vs history:** balances and exposures are a snapshot at 2026-11-30. Transactions are a sample of activity, not a ledger that reconciles to balances.
 - **Benchmark:** execution time only (no memory measurement), three queries, one machine. It does not establish general DuckDB superiority.
-- **Pipeline runtime:** the 3.02 seconds refers to a run with unchanged sources, not an initial full ingestion.
+- **Pipeline runtime:** the 3.02 and 4.64 seconds refer to reruns with unchanged sources, not to an initial full ingestion.
 - **Fixed reference date:** the reference date 2026-11-30 is a fixed value in the SQL.
-- **Reproducibility:** data generation is deterministic (seed 42). In the same environment, repeated runs produced identical data; other platforms and library versions have not been verified. Rerunning `benchmark.py` overwrites `reports/benchmark.json` with machine-dependent timings.
+- **Reproducibility:** data generation is deterministic (seed 42). The full sequence was reproduced in a fresh Python 3.13 virtual environment on Windows 11; other platforms and library versions have not been verified. Rerunning `benchmark.py` overwrites `reports/benchmark.json` with machine-dependent timings.
 - **Testing:** script-based tests, with no automated test framework or CI.

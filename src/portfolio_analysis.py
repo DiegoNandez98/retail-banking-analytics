@@ -63,7 +63,7 @@ def main():
 
         print("\nMortgage portfolio by LTV:")
 
-        con.sql("""
+        print(con.sql("""
             SELECT
                 ltv_bucket,
                 COUNT(*) AS mortgages,
@@ -79,11 +79,11 @@ def main():
             FROM mart.mortgage_portfolio
             GROUP BY ltv_bucket
             ORDER BY AVG(ltv)
-        """).show()
+        """).df().to_string(index=False))
 
         print("\nMortgage maturity profile:")
 
-        con.sql("""
+        print(con.sql("""
             SELECT
                 maturity_bucket,
                 COUNT(*) AS mortgages,
@@ -93,11 +93,11 @@ def main():
             FROM mart.mortgage_portfolio
             GROUP BY maturity_bucket
             ORDER BY MIN(days_to_maturity)
-        """).show()
+        """).df().to_string(index=False))
 
         print("\nFTP sensitivity:")
 
-        con.sql("""
+        print(con.sql("""
             SELECT
                 shock_bps,
                 scenario_ftp_rate * 100 AS ftp_pct,
@@ -110,7 +110,7 @@ def main():
             FROM mart.ftp_sensitivity
             GROUP BY shock_bps, scenario_ftp_rate
             ORDER BY shock_bps
-        """).show()
+        """).df().to_string(index=False))
 
 
 if __name__ == "__main__":
